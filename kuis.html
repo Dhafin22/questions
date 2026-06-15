@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#673AB7">
+  <title>Kuis Online</title>
+
+  <!-- ============================================================
+       KONFIGURASI KUIS — EDIT BAGIAN INI SESUAI KEBUTUHAN KAMU
+       ============================================================ -->
+  <script>
+    // Judul & subjudul kuis
+    const quizConfig = {
+      title:    "Kuis Pengetahuan Umum",
+      subtitle: "Jawab semua pertanyaan dengan teliti ya!"
+    };
+
+    // Daftar soal — tambah, hapus, atau ubah sesuka hati.
+    // type: "multiple"  → pilihan ganda (jawab 1)
+    // type: "checkbox"  → centang banyak (jawaban berupa array)
+    // type: "text"      → isian singkat (tidak case-sensitive)
+    const questions = [
+      {
+        type: "multiple",
+        question: "1. Gaya yang aku sukai ketika ngewe?",
+        options: ["A. Jongkok", "B. Berdiri", "C. Kayang", "D. Tiduran", "E. Tengkurep", "F.Sujud", "G.Duduk"],
+        answer: "E. Tengkurep"
+      },
+      {
+        type: "multiple",
+        question: "2. Jika aku stress(laki-laki), apa yang aku lakukan ke kamu?",
+        options: ["A. Ngegame", "B. Main ke luar", "C. Nenen", "D. Ngewe", "E. Cipok"],
+        answer: "C. Nenen"
+      },
+      {
+        type: "multiple",
+        question: "3. Bagaimana jika aku tiba-tiba ngeweni kamu?",
+        options: ["A. Happy", "B. Sedihr", "C. Kaget", "D. Gembira", "E. Makin sange"],
+        answer: "E. Makin sange"
+      },
+      {
+        type: "checkbox",
+        question: "4. Pilih gaya favoritmu!!(boleh lebih dari satu):",
+        options: ["Tiduran", "Berdiri", "Sujud", "Tengkurep", "Ngangkang"],
+        answer: ["Tiduran", "Tengkurep", "Ngangkang"]
+      },
+      {
+        type: "checkbox",
+        question: "5. Apa adegan yang aku sukai?(laki-laki)(boleh lebih dari satu):",
+        options: ["Cium pipi", "Cium Kening", "Cipok", "Cium mulut", "Cium leher"],
+        answer: ["Cium pipi", "Cium Kening", "Cipok", "Cium mulut", "Cium leher"]
+      },
+      {
+        type: "checkbox",
+        question: "6. Menurutmu aku apakah boleh memanjangi tytyd? jika boleh berapa CM?(boleh lebih dari satu):",
+        options: ["16cm", "20cm", "17cm", "19cm", "30cm"],
+        answer: ["20cm", "17cm"]
+      },
+      {
+        type: "text",
+        question: "7. Bunyi ke 3 sila pancasila?",
+        answer: "Persatuan Indonesia"
+      },
+      {
+        type: "text",
+        question: "8. Bunyi ke 5 sila pancasila?",
+        answer: "Keadilan sosial bagi seluruh rakyat Indonesia"
+      },
+      {
+        type: "text",
+        question: "9. Aset crypto yang kamu ketahui?",
+        answer: "Bitcoin"
+      },
+      {
+        type: "text",
+        question: "10. Planet terbesar di tata surya kita adalah …",
+        answer: "Jupiter"
+      },
+      {
+        type: "text",
+        question: "11.Nama Presiden ke-3 Indonesia",
+        answer: "Habibie"
+      }
+    ];
+    // ============================================================
+    //  SELESAI — jangan ubah kode di bawah kecuali kamu tahu JS
+    // ============================================================
+  </script>
+
+  <style>
+    /* ── Reset ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    /* ── Design tokens ── */
+    :root {
+      /* palette */
+      --brand:        #673AB7;
+      --brand-dark:   #512DA8;
+      --brand-light:  #EDE7F6;
+      --brand-xlight: #F5F0FF;
+
+      --green:        #1E8E3E;
+      --green-light:  #E6F4EA;
+      --red:          #D93025;
+      --red-light:    #FCE8E6;
+      --amber:        #F9AB00;
+      --amber-light:  #FEF3D8;
+
+      --bg:           #F0EEF8;
+      --card:         #FFFFFF;
+      --text:         #202124;
+      --muted:        #5F6368;
+      --border:       #DADCE0;
+      --disabled:     #BDC1C6;
+
+      /* shadow */
+      --shadow-sm:    0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.08);
+      --shadow-md:    0 2px 8px rgba(0,0,0,.12), 0 1px 4px rgba(0,0,0,.08);
+
+      /* radii */
+      --r-sm:  8px;
+      --r-md:  12px;
+      --r-lg:  16px;
+
+      /* font */
+      --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+    }
+
+    /* ── Base ── */
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Sticky header ── */
+    .q-header {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: var(--brand);
+      padding: 16px 16px 0;
+      box-shadow: 0 2px 10px rgba(103,58,183,.35);
+    }
+
+    .q-header__inner {
+      max-width: 640px;
+      margin: 0 auto;
+    }
+
+    .q-header__title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: .15px;
+      line-height: 1.3;
+    }
+
+    .q-header__sub {
+      font-size: 12px;
+      color: rgba(255,255,255,.78);
+      margin-top: 2px;
+      margin-bottom: 10px;
+    }
+
+    /* ── Progress bar ── */
+    .progress-wrap {
+      height: 4px;
+      background: rgba(255,255,255,.28);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #fff;
+      border-radius: 2px;
+      transition: width .45s cubic-bezier(.4,0,.2,1);
+      will-change: width;
+    }
+
+    /* ── Counter strip ── */
+    .counter-strip {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 10px 16px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .counter-pill {
+      background: var(--brand-light);
+      color: var(--brand);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: .3px;
+    }
+
+    /* ── Quiz main area ── */
+    .q-main {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 8px 16px 128px;
+    }
+
+    /* ── Question card ── */
+    .q-card {
+      background: var(--card);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      padding: 22px 18px 24px;
+      border-top: 5px solid var(--brand);
+      animation: slideInRight .28s cubic-bezier(.4,0,.2,1) both;
+    }
+    .q-card.from-left {
+      animation: slideInLeft .28s cubic-bezier(.4,0,.2,1) both;
+    }
+
+    @keyframes slideInRight {
+      from { opacity: 0; transform: translateX(32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInLeft {
+      from { opacity: 0; transform: translateX(-32px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+
+    .q-card__eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      color: var(--brand);
+      margin-bottom: 8px;
+    }
+    .q-card__eyebrow span {
+      background: var(--brand-light);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .q-card__question {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text);
+      margin-bottom: 20px;
+    }
+    .q-card__question .req { color: var(--red); margin-left: 2px; }
+
+    .q-card__type-hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .q-card__type-hint svg { opacity: .6; flex-shrink: 0; }
+
+    /* ── Options (multiple & checkbox) ── */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* shared option row */
+    .opt-row {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      padding: 13px 14px;
+      border: 2px solid var(--border);
+      border-radius: var(--r-sm);
+      cursor: pointer;
+      transition: border-color .18s, background .18s, box-shadow .18s;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .opt-row:active { transform: scale(.985); }
+    .opt-row:hover  {
+      border-color: var(--brand);
+      background: var(--brand-xlight);
+    }
+    .opt-row.selected {
+      border-color: var(--brand);
+      background: var(--brand-light);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+    .opt-label {
+      font-size: 15px;
+      color: var(--text);
+      line-height: 1.4;
+      flex: 1;
+    }
+
+    /* Radio indicator */
+    .radio-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .18s, background .18s;
+    }
+    .opt-row.selected .radio-dot {
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+    .radio-dot::after {
+      content: '';
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0;
+      transition: opacity .15s;
+    }
+    .opt-row.selected .radio-dot::after { opacity: 1; }
+
+    /* Checkbox indicator */
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color .18s, background .18s;
+    }
+    .opt-row.selected .check-box {
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+    .check-box .chk-icon { display: none; }
+    .opt-row.selected .check-box .chk-icon { display: block; }
+
+    /* ── Text input ── */
+    .text-wrap {
+      position: relative;
+    }
+    .text-answer {
+      width: 100%;
+      border: none;
+      border-bottom: 2px solid var(--border);
+      padding: 10px 4px 8px;
+      font-size: 15px;
+      font-family: var(--font);
+      color: var(--text);
+      background: transparent;
+      outline: none;
+      transition: border-color .2s;
+    }
+    .text-answer:focus { border-bottom-color: var(--brand); }
+    .text-answer::placeholder { color: var(--disabled); }
+    .text-underline {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--brand);
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform .2s;
+      border-radius: 1px;
+    }
+    .text-answer:focus ~ .text-underline { transform: scaleX(1); }
+
+    /* ── Fixed nav footer ── */
+    .nav-footer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: rgba(255,255,255,.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      z-index: 200;
+      padding: 10px 16px;
+      padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+    .nav-inner {
+      max-width: 640px;
+      margin: 0 auto;
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 14px 16px;
+      border-radius: var(--r-sm);
+      font-size: 15px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      border: none;
+      letter-spacing: .1px;
+      transition: background .18s, transform .12s, box-shadow .18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(.96); }
+
+    .btn-prev {
+      background: transparent;
+      color: var(--brand);
+      border: 2px solid var(--brand);
+    }
+    .btn-prev:hover { background: var(--brand-light); }
+    .btn-prev:disabled {
+      color: var(--disabled);
+      border-color: var(--border);
+      cursor: not-allowed;
+    }
+    .btn-prev:disabled:active { transform: none; }
+
+    .btn-next {
+      background: var(--brand);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(103,58,183,.35);
+    }
+    .btn-next:hover { background: var(--brand-dark); }
+
+    .btn-submit {
+      background: var(--green);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(30,142,62,.3);
+    }
+    .btn-submit:hover { background: #166e31; }
+
+    /* ── Result page ── */
+    .result-page {
+      display: none;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 16px 48px;
+    }
+
+    .result-hero {
+      background: var(--card);
+      border-radius: var(--r-lg);
+      box-shadow: var(--shadow-md);
+      padding: 32px 20px 28px;
+      text-align: center;
+      margin-bottom: 14px;
+      border-top: 5px solid var(--brand);
+    }
+
+    .result-emoji {
+      font-size: 60px;
+      line-height: 1;
+      margin-bottom: 14px;
+      display: block;
+      animation: popIn .5s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes popIn {
+      from { transform: scale(0) rotate(-15deg); opacity: 0; }
+      to   { transform: scale(1) rotate(0);      opacity: 1; }
+    }
+
+    .result-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .result-tagline {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    /* Conic score ring */
+    .score-ring-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 22px;
+    }
+    .score-ring {
+      width: 130px;
+      height: 130px;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .score-ring-bg {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(var(--brand) 0% var(--fill), var(--border) var(--fill) 100%);
+      animation: spinIn .8s cubic-bezier(.4,0,.2,1) both .1s;
+    }
+    @keyframes spinIn {
+      from { opacity: 0; transform: rotate(-90deg) scale(.8); }
+      to   { opacity: 1; transform: rotate(0) scale(1); }
+    }
+    .score-ring-inner {
+      width: 96px;
+      height: 96px;
+      background: #fff;
+      border-radius: 50%;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 0 2px rgba(255,255,255,.6);
+    }
+    .score-pct {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .score-pct-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Stats row */
+    .stat-row {
+      display: flex;
+      gap: 10px;
+    }
+    .stat-cell {
+      flex: 1;
+      padding: 14px 10px;
+      border-radius: var(--r-sm);
+      text-align: center;
+    }
+    .stat-cell.c  { background: var(--green-light); }
+    .stat-cell.w  { background: var(--red-light); }
+    .stat-cell.t  { background: var(--brand-light); }
+
+    .stat-num {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Review section */
+    .section-label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 18px 2px 10px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .review-card {
+      background: var(--card);
+      border-radius: var(--r-md);
+      box-shadow: var(--shadow-sm);
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      border-left: 4px solid var(--border);
+    }
+    .review-card.ok     { border-left-color: var(--green); }
+    .review-card.wrong  { border-left-color: var(--red); }
+    .review-card.skip   { border-left-color: var(--amber); }
+
+    .review-q {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 10px;
+      line-height: 1.4;
+    }
+    .review-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+    }
+    .badge-ok    { background: var(--green-light);  color: var(--green); }
+    .badge-wrong { background: var(--red-light);    color: var(--red);   }
+    .badge-skip  { background: var(--amber-light);  color: #7a5200;      }
+
+    .review-detail {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .review-detail strong { color: var(--text); font-weight: 600; }
+    .review-detail .ans-correct { color: var(--green); font-weight: 600; }
+    .review-detail .ans-wrong   { color: var(--red);   font-weight: 600; }
+
+    .btn-retry {
+      display: block;
+      width: 100%;
+      padding: 15px;
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      border-radius: var(--r-md);
+      font-size: 16px;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      margin-top: 20px;
+      letter-spacing: .2px;
+      box-shadow: 0 3px 12px rgba(103,58,183,.35);
+      transition: background .18s, transform .12s;
+    }
+    .btn-retry:hover  { background: var(--brand-dark); }
+    .btn-retry:active { transform: scale(.97); }
+
+    /* ── Reduced motion ── */
+    @media (prefers-reduced-motion: reduce) {
+      .q-card, .result-emoji, .score-ring-bg, .btn { animation: none !important; transition: none !important; }
+    }
+
+    /* ── Desktop polish ── */
+    @media (min-width: 680px) {
+      .q-header { border-radius: 0; }
+      .q-main   { padding-top: 16px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ STICKY HEADER ═══ -->
+  <header class="q-header" id="quizHeader">
+    <div class="q-header__inner">
+      <div class="q-header__title" id="hTitle"></div>
+      <div class="q-header__sub"   id="hSub"></div>
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill" style="width:0%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ═══ QUIZ SECTION ═══ -->
+  <section id="quizSection">
+    <div class="counter-strip">
+      <span id="counterText">Soal 1 dari …</span>
+      <span class="counter-pill" id="counterPill">0%</span>
+    </div>
+    <main class="q-main">
+      <div class="q-card" id="qCard">
+        <div class="q-card__eyebrow"><span id="qEyebrow"></span></div>
+        <div class="q-card__question" id="qText"></div>
+        <div class="q-card__type-hint" id="qHint"></div>
+        <div id="qAnswerArea"></div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ═══ FIXED NAV FOOTER ═══ -->
+  <footer class="nav-footer" id="navFooter">
+    <div class="nav-inner">
+      <button class="btn btn-prev" id="btnPrev" onclick="navigate(-1)">← Sebelumnya</button>
+      <button class="btn btn-next" id="btnNext">Selanjutnya →</button>
+    </div>
+  </footer>
+
+  <!-- ═══ RESULT SECTION ═══ -->
+  <section class="result-page" id="resultSection">
+
+    <div class="result-hero">
+      <span class="result-emoji" id="rEmoji"></span>
+      <div class="result-title"   id="rTitle"></div>
+      <div class="result-tagline" id="rTagline"></div>
+
+      <div class="score-ring-wrap">
+        <div class="score-ring" id="scoreRing">
+          <div class="score-ring-bg" id="scoreRingBg"></div>
+          <div class="score-ring-inner">
+            <div class="score-pct"       id="rPct"></div>
+            <div class="score-pct-label">Nilai</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-row">
+        <div class="stat-cell c">
+          <div class="stat-num" id="rCorrect"></div>
+          <div class="stat-label">✅ Benar</div>
+        </div>
+        <div class="stat-cell w">
+          <div class="stat-num" id="rWrong"></div>
+          <div class="stat-label">❌ Salah</div>
+        </div>
+        <div class="stat-cell t">
+          <div class="stat-num" id="rTotal"></div>
+          <div class="stat-label">📝 Total Soal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">📋 Pembahasan Jawaban</div>
+    <div id="reviewList"></div>
+
+    <button class="btn-retry" onclick="retryQuiz()">🔄Beleni ya cah Ayu</button>
+  </section>
+
+
+  <!-- ═══════════════════ QUIZ ENGINE ═══════════════════ -->
+  <script>
+  // ── State ──
+  let current     = 0;
+  let direction   = 1;
+  let userAnswers = new Array(questions.length).fill(null);
+
+  // ── Bootstrap ──
+  document.getElementById('hTitle').textContent = quizConfig.title;
+  document.getElementById('hSub').textContent   = quizConfig.subtitle;
+  renderQuestion();
+
+  // ── Render one question ──
+  function renderQuestion() {
+    const q = questions[current];
+
+    // Animate card
+    const card = document.getElementById('qCard');
+    card.classList.remove('from-left');
+    void card.offsetWidth;                  // force reflow
+    if (direction < 0) card.classList.add('from-left');
+
+    // Eyebrow
+    document.getElementById('qEyebrow').textContent =
+      `Pertanyaan ${current + 1} dari ${questions.length}`;
+
+    // Question text
+    document.getElementById('qText').innerHTML =
+      escHtml(q.question) + '<span class="req"> *</span>';
+
+    // Type hint
+    const hints = {
+      multiple: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.5"/><circle cx="7" cy="7" r="2.5" fill="currentColor"/></svg> Pilih satu jawaban`,
+      checkbox: `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="12" height="12" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 7L6 9.5L10.5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg> Boleh pilih lebih dari satu`,
+      text:     `<svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M1 7h8M1 11h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> Ketik jawaban kamu`
+    };
+    document.getElementById('qHint').innerHTML = hints[q.type] || '';
+
+    // Answer area
+    const area = document.getElementById('qAnswerArea');
+    area.innerHTML = '';
+
+    if (q.type === 'multiple') {
+      buildMultiple(q, area);
+    } else if (q.type === 'checkbox') {
+      buildCheckbox(q, area);
+    } else if (q.type === 'text') {
+      buildText(q, area);
+    }
+
+    updateProgress();
+    updateNavFooter();
+  }
+
+  // ── Multiple choice ──
+  function buildMultiple(q, area) {
+    const list = document.createElement('div');
+    list.className = 'options-list';
+
+    q.options.forEach(opt => {
+      const row = document.createElement('div');
+      row.className = 'opt-row' + (userAnswers[current] === opt ? ' selected' : '');
+      row.innerHTML = `
+        <div class="radio-dot"></div>
+        <span class="opt-label">${escHtml(opt)}</span>
+      `;
+      row.addEventListener('click',    () => pickMultiple(opt, list));
+      row.addEventListener('touchend', e  => { e.preventDefault(); pickMultiple(opt, list); });
+      list.appendChild(row);
+    });
+    area.appendChild(list);
+  }
+
+  function pickMultiple(opt, list) {
+    userAnswers[current] = opt;
+    list.querySelectorAll('.opt-row').forEach(row => {
+      row.classList.toggle('selected',
+        row.querySelector('.opt-label').textContent === opt);
+    });
+  }
+
+  // ── Checkbox ──
+  function buildCheckbox(q, area) {
+    const list = document.createElement('div');
+    list.className = 'options-list';
+    if (!userAnswers[current]) userAnswers[current] = [];
+
+    q.options.forEach(opt => {
+      const row = document.createElement('div');
+      const isChecked = userAnswers[current].includes(opt);
+      row.className = 'opt-row' + (isChecked ? ' selected' : '');
+      row.innerHTML = `
+        <div class="check-box">
+          <svg class="chk-icon" width="11" height="9" viewBox="0 0 11 9" fill="none">
+            <path d="M1 4.5L3.8 7.5L10 1" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <span class="opt-label">${escHtml(opt)}</span>
+      `;
+      row.addEventListener('click',    () => toggleCb(opt, row));
+      row.addEventListener('touchend', e  => { e.preventDefault(); toggleCb(opt, row); });
+      list.appendChild(row);
+    });
+    area.appendChild(list);
+  }
+
+  function toggleCb(opt, row) {
+    if (!Array.isArray(userAnswers[current])) userAnswers[current] = [];
+    const idx = userAnswers[current].indexOf(opt);
+    if (idx === -1) { userAnswers[current].push(opt); row.classList.add('selected'); }
+    else            { userAnswers[current].splice(idx, 1); row.classList.remove('selected'); }
+  }
+
+  // ── Text ──
+  function buildText(q, area) {
+    const wrap  = document.createElement('div');
+    wrap.className = 'text-wrap';
+    const input = document.createElement('input');
+    input.type        = 'text';
+    input.className   = 'text-answer';
+    input.placeholder = 'Ketik jawaban kamu di sini…';
+    input.value       = userAnswers[current] || '';
+    input.autocomplete = 'off';
+    input.spellcheck   = false;
+    input.addEventListener('input', () => { userAnswers[current] = input.value; });
+    const underline = document.createElement('div');
+    underline.className = 'text-underline';
+    wrap.appendChild(input);
+    wrap.appendChild(underline);
+    area.appendChild(wrap);
+    // Focus after animation settles
+    setTimeout(() => input.focus(), 310);
+  }
+
+  // ── Progress & counter ──
+  function updateProgress() {
+    const pct = Math.round(((current + 1) / questions.length) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('counterText').textContent =
+      `Soal ${current + 1} dari ${questions.length}`;
+    document.getElementById('counterPill').textContent = pct + '% selesai';
+  }
+
+  // ── Nav footer ──
+  function updateNavFooter() {
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+
+    btnPrev.disabled = (current === 0);
+
+    const isLast = (current === questions.length - 1);
+    btnNext.textContent = isLast ? 'Kirim Jawaban ✓' : 'Selanjutnya →';
+    btnNext.className   = 'btn ' + (isLast ? 'btn-submit' : 'btn-next');
+    btnNext.onclick     = isLast ? submitQuiz : () => navigate(1);
+  }
+
+  // ── Navigation ──
+  function navigate(dir) {
+    syncTextInput();
+    const next = current + dir;
+    if (next < 0 || next >= questions.length) return;
+    direction = dir;
+    current   = next;
+    renderQuestion();
+    scrollToTop();
+  }
+
+  function syncTextInput() {
+    const inp = document.querySelector('.text-answer');
+    if (inp) userAnswers[current] = inp.value;
+  }
+
+  // ── Submit ──
+  function submitQuiz() {
+    syncTextInput();
+    showResult();
+  }
+
+  // ── Scoring ──
+  function checkAnswer(q, ua) {
+    if (ua === null || ua === undefined) return false;
+
+    if (q.type === 'text') {
+      return (ua + '').trim().toLowerCase() === (q.answer + '').trim().toLowerCase();
+    }
+    if (q.type === 'checkbox') {
+      const exp = [...q.answer].sort();
+      const got = [...(ua || [])].sort();
+      return JSON.stringify(exp) === JSON.stringify(got);
+    }
+    return ua === q.answer;
+  }
+
+  // ── Show result ──
+  function showResult() {
+    // Hide quiz UI
+    document.getElementById('quizSection').style.display  = 'none';
+    document.getElementById('navFooter').style.display    = 'none';
+
+    // Header: 100%
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('hSub').textContent = 'Kuis selesai — berikut hasilmu!';
+
+    // Compute
+    let correct = 0;
+    questions.forEach((q, i) => { if (checkAnswer(q, userAnswers[i])) correct++; });
+    const wrong = questions.length - correct;
+    const pct   = Math.round((correct / questions.length) * 100);
+
+    // Score ring
+    const fillAngle = pct + '%';
+    document.getElementById('scoreRingBg').style.setProperty('--fill',
+      pct === 0 ? '0%' : fillAngle);
+    // update via dynamic style
+    document.getElementById('scoreRingBg').style.background =
+      `conic-gradient(${pct>=80?'var(--green)':pct>=50?'var(--amber)':'var(--red)'} 0% ${fillAngle}, var(--border) ${fillAngle} 100%)`;
+
+    document.getElementById('rPct').textContent     = pct + '%';
+    document.getElementById('rCorrect').textContent = correct;
+    document.getElementById('rWrong').textContent   = wrong;
+    document.getElementById('rTotal').textContent   = questions.length;
+
+    // Message
+    let emoji, title, tagline;
+    if      (pct === 100) { emoji='🏆'; title='Sempurna!';          tagline='Kamu menjawab semua soal dengan benar! Luar biasa!'; }
+    else if (pct >= 80)   { emoji='🎉'; title='Wes mayan pinter cah ki!';             tagline='Nilaimu mayan apik. Pertahankan terus ya!'; }
+    else if (pct >= 60)   { emoji='👍'; title='Opo wi nilai semono!';        tagline='Remidi'; }
+    else if (pct >= 40)   { emoji='📚'; title='Jan kebangetan';     tagline='Remidi'; }
+    else                   { emoji='💪'; title='Jangan Menyerah!';   tagline='Nilamu segini, kamu tak genjot habis-habisan!!'; }
+
+    document.getElementById('rEmoji').textContent   = emoji;
+    document.getElementById('rTitle').textContent   = title;
+    document.getElementById('rTagline').textContent = tagline;
+
+    // Review
+    const reviewEl = document.getElementById('reviewList');
+    reviewEl.innerHTML = '';
+    questions.forEach((q, i) => {
+      const ua = userAnswers[i];
+      const ok = checkAnswer(q, ua);
+      const skipped = ua === null || ua === undefined ||
+                      (Array.isArray(ua) && ua.length === 0) ||
+                      (typeof ua === 'string' && ua.trim() === '');
+
+      const card = document.createElement('div');
+      card.className = 'review-card ' + (skipped ? 'skip' : ok ? 'ok' : 'wrong');
+
+      const badgeClass = skipped ? 'badge-skip' : ok ? 'badge-ok' : 'badge-wrong';
+      const badgeText  = skipped ? '⚠️ Dilewati' : ok ? '✅ Benar'  : '❌ Salah';
+
+      let uaText  = formatAns(ua);
+      let expText = formatAns(q.answer);
+
+      card.innerHTML = `
+        <div class="review-q">${i + 1}. ${escHtml(q.question)}</div>
+        <span class="review-badge ${badgeClass}">${badgeText}</span>
+        <div class="review-detail">
+          Jawabanmu: <span class="${ok ? 'ans-correct' : skipped ? '' : 'ans-wrong'}">${uaText || '<em>tidak dijawab</em>'}</span><br>
+          ${!ok ? `Jawaban benar: <span class="ans-correct">${escHtml(expText)}</span>` : ''}
+        </div>
+      `;
+      reviewEl.appendChild(card);
+    });
+
+    document.getElementById('resultSection').style.display = 'block';
+    scrollToTop();
+  }
+
+  // ── Retry ──
+  function retryQuiz() {
+    current     = 0;
+    direction   = 1;
+    userAnswers = new Array(questions.length).fill(null);
+
+    document.getElementById('resultSection').style.display  = 'none';
+    document.getElementById('reviewList').innerHTML          = '';
+    document.getElementById('quizSection').style.display    = '';
+    document.getElementById('navFooter').style.display      = '';
+    document.getElementById('hSub').textContent             = quizConfig.subtitle;
+    document.getElementById('progressFill').style.width     = '0%';
+
+    renderQuestion();
+    scrollToTop();
+  }
+
+  // ── Helpers ──
+  function formatAns(val) {
+    if (val === null || val === undefined) return '';
+    if (Array.isArray(val)) return val.join(', ');
+    return String(val);
+  }
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  </script>
+</body>
+</html>
